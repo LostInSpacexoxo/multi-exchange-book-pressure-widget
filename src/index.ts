@@ -1,3 +1,4 @@
+export { fetchBooks } from "./books.js";
 export {
   type Asset,
   type Band,
