@@ -5,7 +5,7 @@ npm install multi-exchange-book-pressure-widget
 npx multi-exchange-book-pressure-widget serve
 ```
 
-Open [the local widget](http://127.0.0.1:8787/) to compare public spot liquidity across ten exchanges. Requires Node.js 22.12+ and a modern browser. For a GitHub install before the npm release, use the repository once the changes are merged.
+Open [the local widget](http://127.0.0.1:8787/) to compare public spot liquidity across ten exchanges. Requires Node.js 22.12+ and a modern browser. To install from GitHub, use
 
 ```sh
 npm install github:LostInSpacexoxo/multi-exchange-book-pressure-widget
@@ -30,6 +30,29 @@ npx multi-exchange-book-pressure-widget embed --asset BTC --theme light
 - The table shows signed pressure and marks potentially truncated bands with an asterisk. JSON includes ratios, bid and ask totals and per-venue failures. NDJSON emits one complete matrix per line.
 - Watch waits at least five seconds between completed reads and the next poll. Omit `--count` for continuous output. Stop with Ctrl+C.
 - Embed prints both alternatives below. Use `--origin http://127.0.0.1:9000` for a different local port.
+
+## Example output
+
+Keyless live snapshot on 26 December 2026:
+
+```sh
+npx multi-exchange-book-pressure-widget snapshot --asset BTC
+```
+
+```text
+Venue          Market         Mid            Spread bps     10bps          25bps          50bps          100bps
+binance        BTC/USDT       49397.425      0.00           +0.425         +0.297*        +0.297*        +0.297*
+bybit          BTC/USDT       49398.25       0.02           +0.118         -0.201*        -0.201*        -0.201*
+coinbase       BTC/USD        49354.715      0.00           +0.095         -0.043         +0.114         +0.284*
+okx            BTC/USDT       49399.95       0.02           +0.648         +0.407         +0.242*        +0.242*
+kraken         BTC/USD        49355.350000000006 0.02           -0.022         -0.010         -0.002         -0.006
+gateio         BTC/USDT       49388.850000000006 0.02           +0.034         +0.176         +0.128         +0.190
+kucoin         BTC/USDT       49387.05       0.02           -0.046         +0.095*        -0.684*        -0.684*
+bitget         BTC/USDT       49398.225000000006 0.00           -0.056         -0.080*        -0.080*        -0.080*
+htx            BTC/USDT       49382.785      0.00           -0.337         -0.451         -0.404         -0.397*
+hyperliquid    UBTC/USDC      49360.5        0.20           +0.178*        +0.178*        +0.178*        +0.178*
+Composite                                                   +0.213*        +0.072*        +0.059*        +0.094*
+```
 
 ## Embed
 
@@ -109,7 +132,7 @@ curl -N -H 'Accept: text/event-stream' 'http://127.0.0.1:8787/api/pressure?asset
 
 ## SDKs
 
-This project uses the Siebly SDKs for consistent signing, reconnect handling, and TypeScript types. This widget uses their unsigned public REST methods. The browser retries reads on the next poll.
+This project uses the Siebly SDKs because they are easy to use: they provide consistent signing, reconnect handling, and TypeScript types. This widget uses their unsigned public REST methods. The browser retries reads on the next poll.
 
 | Venue | Market | npm | GitHub |
 | --- | --- | --- | --- |
