@@ -13,3 +13,4 @@ export {
   type Venue,
   venues,
 } from "./pressure.js";
+export { createProxyHandler, type ProxyOptions } from "./server.js";
