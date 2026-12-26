@@ -57,3 +57,33 @@ test("script mount polls the script origin, renders safe text, switches theme an
   assert.equal(calls.length, 2);
   assert.ok(calls.at(-1).options.signal.aborted);
 });
+
+test("declarative embed starts once, validates options and handles offline state", async (t) => {
+  const { window } = new JSDOM('<book-pressure asset="ETH" bands="1,2,3,4"></book-pressure>', {
+    runScripts: "outside-only",
+  });
+  t.after(() => window.close());
+  Object.defineProperty(window.document, "currentScript", {
+    value: { src: "https://widget.example/widget.js" },
+  });
+  const calls = [];
+  window.fetch = async (url) => {
+    calls.push(url);
+    throw new Error("Offline");
+  };
+  window.eval(script);
+  await tick();
+  const el = window.document.querySelector("book-pressure");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].searchParams.get("asset"), "ETH");
+  assert.equal(calls[0].searchParams.get("bands"), "1,2,3,4");
+  assert.match(el.shadowRoot.textContent, /Offline/);
+  el.setAttribute("bands", "1,3,2,4");
+  assert.match(el.shadowRoot.textContent, /Invalid options/);
+  el.remove();
+  const blocked = window.document.createElement("book-pressure");
+  blocked.setAttribute("api-key", "");
+  window.document.body.append(blocked);
+  assert.match(blocked.shadowRoot.textContent, /Invalid options/);
+  assert.equal(calls.length, 1);
+});

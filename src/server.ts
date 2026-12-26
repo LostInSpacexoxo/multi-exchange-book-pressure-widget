@@ -52,10 +52,10 @@ function query(path: string) {
 }
 
 /** Public GET-only handler. Each instance owns a bounded cache and stream budget. */
-export function createProxyHandler({
-  fetcher = fetchBooks,
-  requestsPerMinute = 120,
-}: ProxyOptions = {}): RequestListener {
+export function createProxyHandler(options: ProxyOptions = {}): RequestListener {
+  if (Object.keys(options).some((key) => key !== "fetcher" && key !== "requestsPerMinute"))
+    throw new Error("Unsupported proxy option");
+  const { fetcher = fetchBooks, requestsPerMinute = 120 } = options;
   if (!Number.isSafeInteger(requestsPerMinute) || requestsPerMinute < 1)
     throw new Error("Invalid request limit");
   const files = new Map<string, { body: Buffer; type: string }>();

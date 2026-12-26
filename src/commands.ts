@@ -80,11 +80,13 @@ export async function run(
   const bands = parseBands(values.bands ?? defaultBands.join(","));
 
   if (command === "serve") {
-    const port = integer(values.port ?? "8787", 1, 65535);
+    const port = integer(values.port ?? "8787", 0, 65535);
     const server = createServer(createProxyHandler({ fetcher }));
     server.listen(port, "127.0.0.1");
     await once(server, "listening");
-    print(`Book pressure at http://127.0.0.1:${port}/`);
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("Missing server address");
+    print(`Book pressure at http://127.0.0.1:${address.port}/`);
     return;
   }
   if (command === "embed") {

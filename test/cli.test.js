@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import test from "node:test";
 import { run } from "../dist/commands.js";
 
@@ -54,4 +55,22 @@ test("executable prints help and returns nonzero on invalid input without echoin
   const bad = cli("snapshot", "--unrecognized");
   assert.equal(bad.status, 1);
   assert.doesNotMatch(bad.stderr, /unrecognized/);
+});
+
+test("serve binds loopback and exposes the iframe without fetching books", {
+  timeout: 10000,
+}, async (t) => {
+  const child = spawn(process.execPath, ["dist/cli.js", "serve", "--port", "0"], {
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  t.after(() => child.kill());
+  const line = await Promise.race([
+    once(child.stdout, "data").then(([chunk]) => String(chunk)),
+    once(child, "exit").then(() => {
+      throw new Error("Server exited before listening");
+    }),
+  ]);
+  assert.match(line, /^Book pressure at http:\/\/127\.0\.0\.1:\d+\//);
+  const response = await fetch(new URL("iframe", line.split(" ").at(-1).trim()));
+  assert.match(await response.text(), /widget.js/);
 });

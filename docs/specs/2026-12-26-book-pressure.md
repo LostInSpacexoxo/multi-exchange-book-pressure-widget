@@ -4,9 +4,9 @@
 Show live, public L2 liquidity across ten venues in an embeddable browser strip, a CLI and a typed ESM library.
 
 ## Decisions
-- Poll public REST snapshots through the ten Siebly SDKs. Compare spot markets for a common base asset, labeling each venue's quote currency. Isolate timeouts, missing markets and invalid books.
+- Poll public REST snapshots through the ten Siebly SDKs. Compare BTC, ETH and SOL spot markets. Label each quote currency and use Hyperliquid wrapped spot assets. Pool USD, USDT and USDC at nominal parity. Isolate timeouts, missing markets and invalid books.
 - Measure cumulative price times size on each side inside inclusive mid-price bands (10, 25, 50 and 100 bps by default). Weight pressure by observed quote depth across venues. Use the widest band once for the headline score. Explain finite snapshots and quote differences.
-- Serve static assets, JSON and shared SSE snapshots from a loopback server with bounded inputs, caching, rate limits and public CORS. Accept no credentials. Provide a vanilla custom element, mount helper and iframe.
+- Serve static assets, JSON and shared SSE snapshots from a loopback server with four increasing integer bands (1–1000 bps), five-second caching per asset, rate limits and public CORS. Accept no credentials. Provide a vanilla custom element, mount helper and iframe.
 - Ship strict TypeScript ESM and declarations, an executable CLI, static assets and documentation.
 
 ## Acceptance criteria

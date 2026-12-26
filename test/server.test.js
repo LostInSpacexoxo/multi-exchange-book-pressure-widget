@@ -100,3 +100,17 @@ test("serves iframe, script, CSS and demo assets only with valid options", async
   assert.equal((await get("/widget.js?key=")).status, 400);
   assert.equal(calls.length, 0);
 });
+
+test("rejects unsupported configuration and refreshes cached snapshots after five seconds", async (t) => {
+  assert.throws(() => createProxyHandler({ key: "" }));
+  const { get, calls } = await start(t);
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  await get(api);
+  now += 4999;
+  await get(api);
+  assert.equal(calls.length, 1);
+  now++;
+  await get(api);
+  assert.equal(calls.length, 2);
+});

@@ -127,22 +127,35 @@
       };
     }
     connectedCallback() {
+      this.initialized = true;
       this.restart();
     }
     disconnectedCallback() {
+      this.stop();
+    }
+    stop() {
       clearTimeout(this.timer);
       this.controller?.abort();
       this.controller = undefined;
     }
     attributeChangedCallback(name, before, after) {
-      if (this.url && this.isConnected && before !== after && name !== "theme") this.restart();
+      if (this.initialized && this.isConnected && before !== after && name !== "theme")
+        this.restart();
     }
     status(label) {
       this.find(".status").textContent = label;
       this.find(".status").classList.toggle("live", label === "Live");
     }
     restart() {
-      this.disconnectedCallback();
+      this.stop();
+      if (
+        this.getAttributeNames().some((key) =>
+          /key|secret|passphrase|token|authorization/i.test(key),
+        )
+      ) {
+        this.status("Invalid options");
+        return;
+      }
       let options;
       try {
         options = config(
