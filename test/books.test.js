@@ -99,6 +99,8 @@ test("ten keyless SDKs fetch and normalize spot books over loopback HTTP", async
     seen.add(url.pathname);
     if (outage && url.pathname === "/api/v3/depth") {
       res.writeHead(503).end("upstream details");
+    } else if (outage && url.pathname === "/market/depth") {
+      res.end(JSON.stringify({ status: "ok", tick: { bids: [[99, true]], asks } }));
     } else res.end(JSON.stringify(response));
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -128,6 +130,9 @@ test("ten keyless SDKs fetch and normalize spot books over loopback HTTP", async
   const next = await fetchBooks("BTC");
   assert.deepEqual(
     next.books.filter((b) => b.error),
-    [{ venue: "binance", pair: "BTC/USDT", error: "Unavailable" }],
+    [
+      { venue: "binance", pair: "BTC/USDT", error: "Unavailable" },
+      { venue: "htx", pair: "BTC/USDT", error: "Unavailable" },
+    ],
   );
 });

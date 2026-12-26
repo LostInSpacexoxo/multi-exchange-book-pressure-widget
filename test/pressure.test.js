@@ -62,7 +62,13 @@ test("weights by depth, ignores failures, uses widest band only for headline", (
 });
 test("empty bands and invalid, empty or crossed books never produce numeric signals", () => {
   const m = matrix(
-    [book, ...[[], [[102, 3]], [[99, -1]], [[99, NaN]]].map((bids) => ({ ...book, bids }))],
+    [
+      book,
+      ...[[], [[102, 3]], [[99, -1]], [[99, NaN]], [["99", 1]], [[99, true]]].map((bids) => ({
+        ...book,
+        bids,
+      })),
+    ],
     [1, 2, 3, 4],
   );
   assert.equal(m.pressure, null);
@@ -70,6 +76,7 @@ test("empty bands and invalid, empty or crossed books never produce numeric sign
   assert.equal(m.rows[0].bands[0].ratio, null);
   for (const bands of [
     [],
+    Array(4),
     [1, 2, 3],
     [0, 2, 3, 4],
     [10, 10, 20, 30],

@@ -62,7 +62,7 @@ export function parseAsset(value: string): Asset {
 export function checkBands(bands: readonly number[]) {
   if (
     bands.length !== 4 ||
-    !bands.every((n, i) => Number.isInteger(n) && n > (bands[i - 1] ?? 0) && n <= 1000)
+    !Array.from(bands).every((n, i) => Number.isInteger(n) && n > (bands[i - 1] ?? 0) && n <= 1000)
   )
     throw new Error("Expected four increasing integer bands from 1 to 1000 bps");
   return bands;
@@ -73,7 +73,13 @@ export function parseBands(input: string) {
 }
 export function normalize(book: Book): Book {
   function sorted(levels: readonly Level[], direction: number) {
-    if (!levels.length || levels.some(([p, q]) => !(p > 0 && q > 0 && Number.isFinite(p * q))))
+    if (
+      !levels.length ||
+      levels.some(
+        ([p, q]) =>
+          !(Number.isFinite(p) && Number.isFinite(q) && p > 0 && q > 0 && Number.isFinite(p * q)),
+      )
+    )
       throw new Error("Invalid levels");
     return levels.toSorted(([a], [b]) => direction * (a - b));
   }

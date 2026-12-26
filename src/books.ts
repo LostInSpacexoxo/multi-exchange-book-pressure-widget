@@ -19,7 +19,16 @@ import {
 } from "./pressure.js";
 
 function levels(rows: readonly (readonly unknown[])[]): Level[] {
-  return rows.map(([p, q]) => [Number(p), Number(q)]);
+  function decimal(value: unknown) {
+    if (typeof value === "number") return value;
+    if (typeof value !== "string" || !/^\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(value))
+      throw new Error("Invalid decimal");
+    return Number(value);
+  }
+  return rows.map((row) => {
+    if (!Array.isArray(row)) throw new Error("Invalid level");
+    return [decimal(row[0]), decimal(row[1])];
+  });
 }
 function tuples(
   book:
